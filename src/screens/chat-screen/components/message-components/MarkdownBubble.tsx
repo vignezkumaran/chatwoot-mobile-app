@@ -177,14 +177,20 @@ export const MarkdownBubble = React.memo((props: MarkdownBubbleProps) => {
   const tailwind = useTailwind();
   const { variant } = props;
   const text = expandTabs(props.messageContent);
-  const isRtl = isRTLText(props.messageContent) || Boolean(I18nManager?.isRTL);
+  // Base direction on the message content itself, not the device locale, so
+  // Latin messages keep LTR styling on an RTL-locale device. Device layout only
+  // affects whether flex rows need reversing (see shouldReverseRow).
+  const isRtl = isRTLText(props.messageContent);
 
   return (
     <Markdown
       mergeStyle
       markdownit={markdownItInstance}
       onLinkPress={handleURL}
-      rules={markdownRules}
+      // The explicit break rules only exist to keep Android from collapsing
+      // newlines in RTL text; keep the library defaults for LTR so their spacing
+      // is unchanged.
+      rules={isRtl ? markdownRules : undefined}
       style={getStyles(variant, tailwind, isRtl)}>
       {text}
     </Markdown>

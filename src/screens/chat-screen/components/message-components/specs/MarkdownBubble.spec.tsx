@@ -143,4 +143,28 @@ describe('MarkdownBubble', () => {
       I18nManager.isRTL = originalIsRTL;
     }
   });
+
+  it('keeps Latin content LTR even on an RTL-locale device', () => {
+    const originalIsRTL = I18nManager.isRTL;
+    const originalOS = Platform.OS;
+    I18nManager.isRTL = true;
+    Platform.OS = 'android';
+
+    try {
+      let renderer!: TestRenderer.ReactTestRenderer;
+      act(() => {
+        renderer = TestRenderer.create(
+          <MarkdownBubble messageContent="Hello world" variant={MESSAGE_VARIANTS.AGENT} />,
+        );
+      });
+
+      const str = JSON.stringify(renderer.toJSON());
+      expect(str).toContain('writingDirection":"ltr"');
+      expect(str).toContain('textAlign":"left"');
+      expect(str).toContain('letterSpacing":0.32');
+    } finally {
+      I18nManager.isRTL = originalIsRTL;
+      Platform.OS = originalOS;
+    }
+  });
 });
